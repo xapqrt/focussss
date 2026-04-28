@@ -145,3 +145,24 @@ alarm_nodes.push(osc, gain);
 function panic_mode(reson_text) {
      document.body.classList.add('panic');
       penalty_overlay.setAttribute('aria-hidden', 'false');
+        line(`[PANIC MODE] ${reson_text}`);
+        scream_alarm(2800);
+
+        setTimeout(() => {
+            document.body.classList.remove('panic');
+            penalty_overlay.setAttribute('aria-hidden', 'true');
+        }, 2400);
+}
+
+async function lock_in() {
+if (!document.fullscreenElement) {
+    await document.documentElement.requestFullscreen();
+}
+
+if (navigator.keyboard && navigator.keyboard.lock) {
+    await navigator.keyboard.lock(['Escape']);
+    line('[SYS] Keyboard locked on Escape requested');
+} else {
+    line('[WARN] Keyboard lock API missing here');
+}
+}

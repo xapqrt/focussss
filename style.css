@@ -64,4 +64,14 @@ border: 1px solid var(--fg);
     border: 1px solid var(--fg);
     padding: 10px;
     margin-top: 8px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, minimax(150px, 1fr));
+    gap: 8px;
+}
+ 
+.terminal {
+    border: 1px solid var(--fg);
+    min-height: 380px;
+    display: flex;
 }
