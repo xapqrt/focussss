@@ -19,3 +19,24 @@ let the_code = '';
 let strikes = Number(localStorage.getItem(STRIKES_KEY) || 0);
 let audio_ctx = null;
 let alarm_nodes = [];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// why the hell is the escape key so hard to block
