@@ -61,3 +61,24 @@ function set_mode(m) {
 }
 
 function save_strikes() {
+localStorage.setItem(STRIKES_KEY, String(strikes));
+strike_count.textContent = String(strikes);
+}
+
+function rand_part(len) {
+ const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+ let out = '';
+ for (let i = 0; i < len; i += 1) {
+  out += chars[Math.floor(Math.random() * chars.length)];
+ }
+  return out;
+}
+
+    function make_pol_code() {
+    const a = rand_part(3);
+    const b = rand_part(2);
+    const c = rand_part(1);
+    return `${a}-${b}-${c}`;
+    }
+
+    function ensure_audio() {

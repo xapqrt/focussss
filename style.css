@@ -26,3 +26,12 @@ body {
     margin: 0 0 22px 0;
     font-size: 21px;
     letter-spacing: 0.6px;
+}
+
+.controls {
+ display: flex;
+ align-item: center;
+ flex-wrap: wrap;
+ margin-bottom: 17px;
+/* i hate flexbox so much its unreal */
+}
