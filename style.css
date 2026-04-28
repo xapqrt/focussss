@@ -54,3 +54,14 @@ border: 1px solid var(--fg);
     margin-right: 11px;
     padding: 6px 8px;
 }
+
+.controls button {
+    padding: 6px 16px;
+    cursor: pointer;
+}
+
+.status-grid {
+    border: 1px solid var(--fg);
+    padding: 10px;
+    margin-top: 8px;
+}

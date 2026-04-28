@@ -124,3 +124,24 @@ const gain = ctx.createGain();
 
 osc.type = 'sawtooth';
 osc.frequency.setValueAtTime(430, ctx.currentTime);
+osc.frequency.linearRampToValueAtTime(920, ctx.currentTime + 0.07);
+osc.frequency.linearRampToValueAtTime(300, ctx.currentTime + 0.14);
+
+gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.95, ctx.currentTime + 0.02);
+gain.gain.exponentialRampToValueAtTimeToValueAtTime(0.2, ctx.currentTime + ms / 1000);
+
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.start();
+
+setTimeout(() => {
+    stop_alarm();
+}, ms + 60);
+
+alarm_nodes.push(osc, gain);
+}
+
+function panic_mode(reson_text) {
+     document.body.classList.add('panic');
+      penalty_overlay.setAttribute('aria-hidden', 'false');
