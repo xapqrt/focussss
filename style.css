@@ -1,0 +1,9 @@
+:root {
+    --bg: #000;
+    --fg: #0f0;
+    --danger: #ff1a1a;
+}
+
+*{
+    box-sizing: border-box;
+}
