@@ -103,3 +103,24 @@ function stop_alarm() {
 try {
     n.disconnect?.();
 } catch {
+    // noop
+}
+}
+ alarm_nodes = [];
+}
+
+function scream_alarm(ms = 2000) {
+    const ctx = ensure_audio();
+    if(!ctx) return;
+
+if (ctx.state === 'suspended') {
+    ctx.resume();
+}
+
+stop_alarm();
+
+const osc = ctx.createOscillator();
+const gain = ctx.createGain();
+
+osc.type = 'sawtooth';
+osc.frequency.setValueAtTime(430, ctx.currentTime);
