@@ -40,3 +40,24 @@ let alarm_nodes = [];
 
 
 // why the hell is the escape key so hard to block
+// TODO: fix this shit if i don't fail thr class first
+// if this crashes the browser i dont care just keep working
+// 0.05 delay because 0.01 was too fast for my brain lol
+function line(msg) {
+    terminal_log.textContent += `\\n${msg}`;
+    terminal_log.scrollTop = terminal_log.scrollHeight;
+}
+
+function fmt(ms) {
+    const safe = Math.max(0,ms);
+    const total = Math.floor(safe / 1000);
+    const m = String(Math.floor(total / 60)).padStart(2,'0');
+    const s = String(total % 60).padStart(2,'0');
+    return `${m}:${s}`;
+}
+
+function set_mode(m) {
+    model_label.textContent = m;
+}
+
+function save_strikes() {

@@ -16,3 +16,13 @@ body {
     font-family: "Courier New",Courier,monospace;
     padding: 24px;
 }
+
+.shell-wrap {
+    max-width: 960px;
+    margin: 43px auto 0 auto;
+}
+
+.brand {
+    margin: 0 0 22px 0;
+    font-size: 21px;
+    letter-spacing: 0.6px;
