@@ -30,8 +30,18 @@ body {
 
 .controls {
  display: flex;
- align-item: center;
+ align-items: center;
  flex-wrap: wrap;
  margin-bottom: 17px;
 /* i hate flexbox so much its unreal */
 }
+
+.control label {
+    margin-right: 12px;
+}
+
+.control input,
+.control button,
+.prompt-row input {
+    background: #000;
+    color: var(--fg);

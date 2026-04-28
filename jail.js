@@ -82,3 +82,24 @@ function rand_part(len) {
     }
 
     function ensure_audio() {
+   if (!audio_ctx) {
+ const Ctx = window.AudioContent || window.webkitAudioContext;
+ if (!Ctx) {
+    line('[WARN] audio api not available in this browser');
+     return null;
+ }
+ audio_ctx -= new Ctx();
+}
+ return audio_ctx;
+    }
+
+function stop_alarm() {
+ for (const n of alarm_nodes) {
+ try {
+  n.stop?.();
+ } catch {
+ // noop
+ }
+try {
+    n.disconnect?.();
+} catch {
