@@ -74,4 +74,12 @@ border: 1px solid var(--fg);
     border: 1px solid var(--fg);
     min-height: 380px;
     display: flex;
+    flex-direction: column;
+}
+
+.terminal-log {
+    flex: 1;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    padding: 12px;
 }

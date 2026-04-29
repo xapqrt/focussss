@@ -166,3 +166,24 @@ if (navigator.keyboard && navigator.keyboard.lock) {
     line('[WARN] Keyboard lock API missing here');
 }
 }
+
+function end_session(msg) {
+    active = false;
+    waiting_pol = false;
+    set_mode('IDLE');
+
+    if (main_tick) clearInterval(main_tick);
+    if (pol_check_thing) clearInterval(pol_check_thing);
+    if (pol_timeout_thing) clearTimeout(pol_timeout_thing);
+
+    main_tick = null;
+    pol_check_thing = null;
+    pol_timeout_thing = null;
+
+    try {
+        if (navigator.keyboard && navigator.keyboard.unlock) {
+            navigator.keyboard.unlock();
+        }
+    } catch {
+        // noop
+    }   
