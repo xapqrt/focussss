@@ -187,3 +187,24 @@ function end_session(msg) {
     } catch {
         // noop
     }   
+
+    stop_alarm();
+    line(msg);
+}
+
+function start_pol() {
+    if(!active || waiting_pol) return;
+
+    waiting_pol = true;
+    set_mode('proof-check');
+    the_code = make_pol_code();
+    line(`[PROOF] type this in 15s -> ${the_code}`);
+
+    pol_timeout_thing = setTimeout(() => {
+        if (!waiting_pol) return;
+
+        waiting_pol = false;
+        strikes += 1;
+        save_strikes();
+        set_mode('running');
+        line('[STRIKE] proof check failed(timeout)');

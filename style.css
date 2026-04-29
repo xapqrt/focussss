@@ -83,3 +83,13 @@ border: 1px solid var(--fg);
     white-space: pre-wrap;
     padding: 12px;
 }
+
+.prompt-row {
+    border-top: 1px solid var(--fg);
+    display: flex;
+    grid-template-columns: 20px 1fr;
+    align-items: center;
+    padding: 8px 10px;
+}
+
+.prompt-row input {
