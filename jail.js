@@ -16,6 +16,7 @@ let active = false;
 let main_tick = null;
 let pol_check_thing = null;
 let pol_timeout_thing = null;
+let lock_watchdog = null;
 let waiting_pol = false;
 let session_lock_on = false;
 let reentry_lock_on = false;
@@ -199,6 +200,12 @@ e.returnValue = LEAVE_WARNING;
 });
 
 window.addEventListener('popstate', (e) => {
+if (!active) return;
+line('[STRIKE] page hide detected');
+add_strike_and_panic('page hide attempt');
+});
+
+window.addEventListener('popstate', (e) => {
 if(!active || !session_lock_on) return;
 window.history.pushState({ focusJail: true }, '', HISTORY_LOCK_TAG);
 line('[STRIKE] browser back blocked during active session');
@@ -257,11 +264,13 @@ function end_session(msg) {
     if (main_tick) clearInterval(main_tick);
     if (pol_check_thing) clearInterval(pol_check_thing);
     if (pol_timeout_thing) clearTimeout(pol_timeout_thing);
-
+    if (lock_watchdog) clearTimeout(lock_watchdog);
+    
     main_tick = null;
     pol_check_thing = null;
     pol_timeout_thing = null;
-
+    lock_watchdog = null;
+    
     try {
         if (navigator.keyboard && navigator.keyboard.unlock) {
             navigator.keyboard.unlock();
@@ -327,7 +336,14 @@ function begin_session() {
     pol_check_thing = setInterval(() => {
         start_pol();
     }, POL_INTERVAL_MS);
-} 
+
+lock_watchdog = setInterval(() => {
+ if (!active) return;
+ if (!document.fullscreenElement) {
+    yank_back_to_fullscreen();
+}
+},1200);
+}
 
 document.addEventListener('fullscreenchange', (e) => {
     if (!active) return;
