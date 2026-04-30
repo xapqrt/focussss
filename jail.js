@@ -229,3 +229,23 @@ function begin_session() {
         if (!active) return;
 
         const left = session_end_at - Date.now();
+        time_left.textContent = fmt(left);
+
+        if (left <= 0) {
+            end_session('[DONE] session complete, you survived');
+        }
+    }, 250);
+
+    pol_check_thing = setInterval(() => {
+        start_pol();
+    }, POL_INTERVAL_MS);
+} 
+
+document.addEventListener('fullscreenchange', (e) => {
+    if (!active) return;
+
+    if (!document.fullscreenElement && Date.now() < session_end_at) {
+        console.log('EXIT DETECTED - PREPARE FOR NOISE');
+        panic_mode('fullscreen exited before timer ended');
+    }
+});
