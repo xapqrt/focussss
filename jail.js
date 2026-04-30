@@ -251,6 +251,7 @@ if (navigator.keyboard && navigator.keyboard.lock) {
 function end_session(msg) {
     active = false;
     waiting_pol = false;
+    unlock_session_sheild();
     set_mode('IDLE');
 
     if (main_tick) clearInterval(main_tick);
@@ -294,6 +295,11 @@ function start_pol() {
 }
 
 function begin_session() {
+    if (active) {
+      line('[SYS] session already running');
+         return;
+       }
+    
     const mins = Number(mins_box.value);
     if (!Number.isFinite(mins) || mins < 1) {
         line('[ERR] bad session minutes');
@@ -303,6 +309,7 @@ function begin_session() {
     session_end_at = Date.now() + mins * 60 * 1000;
     active = true;
     waiting_pol = false;
+    lock_session_sheild();
     set_mode('running');
     line(`[START] session started for ${mins} minutes(s)`);
 
