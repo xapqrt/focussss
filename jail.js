@@ -158,6 +158,83 @@ function panic_mode(reson_text) {
         }, 2400);
 }
 
+function add_strike_and_panic(reason_text) {
+    strike += 1;
+    save_strikes();
+    panic_mode(reason_text);
+}
+
+async function yank_back_to_fullscreen() {
+if (!active || reentry_busy || document.fullscreenElement) return;
+  reentry_busy = true;
+try {
+await document.documentElement.requestFullscreen();
+if (navigator.keyboard && navigator.keyboard.lock) {
+await navigator.keyboard.lock(['Escape']);
+}
+line('[SYS] re-entry fullscreen lock attempted');
+} catch (err) {
+line(`[WARN] re-entry lock failed: ${String(err)}`);
+}
+reentry_busy = false;
+}
+
+function lock_session_sheild() {
+if (session_lock_on) return;
+session_lock_on = true;
+
+if (window.location.hash !== HISTORY_LOCK_TAG) {
+ window.history.pushState({ focusJail: true }, '', HISTORY_LOCK_TAG);
+}
+}
+
+function unlock_session_sheild() {
+session_lock_on = false;
+}
+
+window.addEventListener('beforeunload', (e) => {
+if (!active) return;
+e.preventDefault();
+e.returnValue = LEAVE_WARNING;
+});
+
+window.addEventListener('popstate', (e) => {
+if(!active || !session_lock_on) return;
+window.history.pushState({ focusJail: true }, '', HISTORY_LOCK_TAG);
+line('[STRIKE] browser back blocked during active session');
+add_strike_and_panic('back navigation attempt');
+});
+
+document.addEventListener('visibiltychange', (e) => {
+if (!active) return;
+if (document.visibilityState === 'hidden') {
+ line('[STRIKE] tab switch detected');
+ add_strike_and_panic('tab switch detected');
+}
+});
+
+window.addEventListener('blur', (e) => {
+ if(!active) return;
+ line('[STRIKE] window blur detected');
+ add_strike_and_panic('window lost focus');
+});
+
+window.addEventListener('keydown', (e) => {
+if (!active) return;
+const key = e.key.toLowerCase();
+ const isTabHop = key === 'tab' && e.altKey;
+  const isReload = key === 'r' && (e.metaKey || e.ctrlKey);
+  const isClose = key === 'w' && (e.metaKey || e.ctrlKey);
+  const isAddressBar = key === 'l' && (e.metaKey || e.ctrlKey);
+
+  if (isTabHop || isReload || isClose || isAddressBar) {
+  e.preventDefault();
+e.stopPropagation();
+ line('[STRIKE] blocked leave shortcut');
+add_strike_and_panic('leave shortcut attempt');
+  }
+},true);
+
 async function lock_in() {
 if (!document.fullscreenElement) {
     await document.documentElement.requestFullscreen();
