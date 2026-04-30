@@ -208,3 +208,24 @@ function start_pol() {
         save_strikes();
         set_mode('running');
         line('[STRIKE] proof check failed(timeout)');
+        panic_mode('proof check timeout');
+    }, POL_TIMEOUT_MS);
+}
+
+function begin_session() {
+    const mins = Number(mins_box.value);
+    if (!Number.isFinite(mins) || mins < 1) {
+        line('[ERR] bad session minutes');
+        return;
+    }
+
+    session_end_at = Date.now() + mins * 60 * 1000;
+    active = true;
+    waiting_pol = false;
+    set_mode('running');
+    line(`[START] session started for ${mins} minutes(s)`);
+
+    main_tick = setInterval(() => {
+        if (!active) return;
+
+        const left = session_end_at - Date.now();
