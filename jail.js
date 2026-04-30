@@ -270,4 +270,25 @@ terminal_input.addEventListener('keydown', (e) => {
         terminal_input.value = '';
 
         if (!val) return;
-        
+
+        line(`> ${val}`);
+
+        if (!active) {
+            line('[SYS] no active session, hit START');
+            return;
+        }
+
+        if (waiting_pol) {
+            if (val === the_code) {
+                waiting_pol = false;
+                clearTimeout(pol_timeout_thing);
+                pol_timeout_thing = null;
+                set_mode('running');
+                line('[OK] proof accepted');
+            } else {
+                waiting_pol = false;
+                clearTimeout(pol_timeout_thing);
+                pol_timeout_thing = null;
+                strikes += 1;
+                save_strikes();
+                set_mode('running');
