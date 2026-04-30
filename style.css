@@ -98,16 +98,25 @@ border: 1px solid var(--fg);
 }
 
 #penalty-overlay{
-    poisition: fixed;
+    position: fixed;
     inset: 0;
     background: rgba(255, 0, 0, 0.88);
     color: #fff;
     font-size: clamp(24px, 5vw, 64px);
     font-weight: 700;
+    letter-spacing: 1px;
     display: none;
     align-items: center;
     justify-content: center;
     text-align: center;
     padding: 20px;
     z-index:  9999999 !important;
+}
+
+body.panic {
+    animation: panicFlash 0.25s steps(2,jump-none) infinite;
+}
+
+body.panic #penalty-overlay {
+    display: flex;
 }

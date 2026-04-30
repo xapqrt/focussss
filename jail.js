@@ -249,3 +249,25 @@ document.addEventListener('fullscreenchange', (e) => {
         panic_mode('fullscreen exited before timer ended');
     }
 });
+
+start_btn.addEventListener('click', async (e) => {
+    try {
+        console.log('if this work im genius');
+        begin_session();
+        lock_in().catch((err) => {
+            line(`[WARN] lock-in partial fail: ${String(err)}`);
+        });
+        terminal_input.focus();
+    } catch (err) {
+        line(`[ERR] could not lock-in: ${String(err)}`);
+    }
+});
+
+terminal_input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') {
+
+        const val = terminal_input.value.trim();
+        terminal_input.value = '';
+
+        if (!val) return;
+        
