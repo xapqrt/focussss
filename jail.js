@@ -334,7 +334,8 @@ document.addEventListener('fullscreenchange', (e) => {
 
     if (!document.fullscreenElement && Date.now() < session_end_at) {
         console.log('EXIT DETECTED - PREPARE FOR NOISE');
-        panic_mode('fullscreen exited before timer ended');
+      add_strike_and_panic('fullscreen exited before timer ended');
+         yank_back_to_fullscreen();
     }
 });
 
