@@ -131,4 +131,13 @@ body.panic #penalty-overlay {
     .shell-wrap {
         margin-top: 19px;
     }
+
+.status-grid{
+    grid-template-columns: 1fr;
+}
+
+.brand {
+    font-size: 16px;
+    line-height: 1.4;
+}
 }

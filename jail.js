@@ -292,3 +292,25 @@ terminal_input.addEventListener('keydown', (e) => {
                 strikes += 1;
                 save_strikes();
                 set_mode('running');
+                 line('[STRIKE] wrong proof code');
+                panic_mode('wrong proof code entered');
+            }
+            return;
+        }
+
+        if (val.toLowerCase() === 'status') {
+             line(`[SYS] left=${fmt(session_end_at - Date.now())} strikes=${strikes}`);
+             return;
+        }
+
+        if (val.toLowerCase() === 'pol') {
+            start_pol();
+            return;
+        }
+
+        line('[SYS] unknown command');
+    });
+
+    save_strikes();
+    time_left.textContent = '00:00';
+    line('Focus Jail online. press START to begin a session.');
