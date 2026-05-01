@@ -20,7 +20,7 @@ let lock_watchdog = null;
 let waiting_pol = false;
 let pol_fails = 0;
 let session_lock_on = false;
-let reentry_lock_on = false;
+let reentry_busy = false;
 let the_code = '';
 let strikes = Number(localStorage.getItem(STRIKES_KEY) || 0);
 let audio_ctx = null;
@@ -63,7 +63,7 @@ function fmt(ms) {
 }
 
 function set_mode(m) {
-    model_label.textContent = m;
+    mode_label.textContent = m;
 }
 
 function save_strikes() {
@@ -89,12 +89,12 @@ function rand_part(len) {
 
     function ensure_audio() {
    if (!audio_ctx) {
- const Ctx = window.AudioContent || window.webkitAudioContext;
+ const Ctx = window.AudioContext || window.webkitAudioContext;
  if (!Ctx) {
     line('[WARN] audio api not available in this browser');
      return null;
  }
- audio_ctx -= new Ctx();
+ audio_ctx = new Ctx();
 }
  return audio_ctx;
     }
@@ -135,7 +135,7 @@ osc.frequency.linearRampToValueAtTime(300, ctx.currentTime + 0.14);
 
 gain.gain.setValueAtTime(0.0001, ctx.currentTime);
 gain.gain.exponentialRampToValueAtTime(0.95, ctx.currentTime + 0.02);
-gain.gain.exponentialRampToValueAtTimeToValueAtTime(0.2, ctx.currentTime + ms / 1000);
+gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + ms / 1000);
 
 osc.connect(gain);
 gain.connect(ctx.destination);
@@ -161,7 +161,7 @@ function panic_mode(reson_text) {
 }
 
 function add_strike_and_panic(reason_text) {
-    strike += 1;
+    strikes += 1;
     save_strikes();
     panic_mode(reason_text);
 }
@@ -200,7 +200,7 @@ e.preventDefault();
 e.returnValue = LEAVE_WARNING;
 });
 
-window.addEventListener('popstate', (e) => {
+window.addEventListener('pagehide', (e) => {
 if (!active) return;
 line('[STRIKE] page hide detected');
 add_strike_and_panic('page hide attempt');
@@ -213,7 +213,7 @@ line('[STRIKE] browser back blocked during active session');
 add_strike_and_panic('back navigation attempt');
 });
 
-document.addEventListener('visibiltychange', (e) => {
+document.addEventListener('visibilitychange', (e) => {
 if (!active) return;
 if (document.visibilityState === 'hidden') {
  line('[STRIKE] tab switch detected');
@@ -401,7 +401,7 @@ start_btn.addEventListener('click', async (e) => {
 });
 
 terminal_input.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter') {
+    if (e.key !== 'Enter') return;
 
         const val = terminal_input.value.trim();
         terminal_input.value = '';

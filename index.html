@@ -15,18 +15,18 @@
             <section class="controls">
                 <label for="session-minutes">SESSION(MINUTES)</label>
                 <input id="session-minutes" type="number" min="1" max="240" value="50" />
-                <button id="start-btn" type+"button">START</button>
+                <button id="start-btn" type="button">START</button>
                 </section>
                 
             <section class="status-grid">
                 <div>TIME LEFT: <span id="time-left">00:00</span></div>
                 <div>STRIKES (TOTAL): <span id="strike-count">0</span></div>
-                <div>MODE: <span id="mode-idle">IDLE</span></div>
+                <div>MODE: <span id="mode-label">IDLE</span></div>
             </section>
 
              <section class="terminal">
                 <div id="terminal-log" class="terminal-log" aria-live="polite"></div>
-                <div class="prompt-row
+                <div class="prompt-row">
                 <span>&gt;</span>
                 <input id="terminal-input" autocomplete="off" spellcheck="false"/>
                 </div>
