@@ -18,6 +18,7 @@ let pol_check_thing = null;
 let pol_timeout_thing = null;
 let lock_watchdog = null;
 let waiting_pol = false;
+let pol_fails = 0;
 let session_lock_on = false;
 let reentry_lock_on = false;
 let the_code = '';
@@ -295,11 +296,18 @@ function start_pol() {
         if (!waiting_pol) return;
 
         waiting_pol = false;
-        strikes += 1;
-        save_strikes();
-        set_mode('running');
-        line('[STRIKE] proof check failed(timeout)');
-        panic_mode('proof check timeout');
+        pol_fails += 1;
+        if (pol_fails >= 2) {
+            strikes += 1;
+            save_strikes();
+            set_mode('running');
+            line('[STRIKE] proof check failed(timeout) twice');
+            panic_mode('proof check timeout');
+            pol_fails = 0;
+        } else {
+            set_mode('running');
+            line('[WARN] proof check timeout - one more fail triggers alarm');
+        }
     }, POL_TIMEOUT_MS);
 }
 
@@ -333,9 +341,15 @@ function begin_session() {
         }
     }, 250);
 
-    pol_check_thing = setInterval(() => {
-        start_pol();
-    }, POL_INTERVAL_MS);
+    const schedule_pol = () => {
+        if (!active) return;
+        const delay = Math.floor(Math.random() * (15 - 10 + 1) + 10) * 60 * 1000;
+        pol_check_thing = setTimeout(() => {
+            start_pol();
+            schedule_pol();
+        }, delay);
+    };
+    schedule_pol();
 
 lock_watchdog = setInterval(() => {
  if (!active) return;
@@ -350,8 +364,26 @@ document.addEventListener('fullscreenchange', (e) => {
 
     if (!document.fullscreenElement && Date.now() < session_end_at) {
         console.log('EXIT DETECTED - PREPARE FOR NOISE');
-      add_strike_and_panic('fullscreen exited before timer ended');
-         yank_back_to_fullscreen();
+        
+        let math_cleared = 0;
+        for (let i = 0; i < 10; i++) {
+            const num1 = Math.floor(Math.random() * 20) + 1;
+            const num2 = Math.floor(Math.random() * 20) + 1;
+            const ans = num1 * num2;
+            const res = prompt(`QUESTION ${i + 1}/10: WHAT IS ${num1} * ${num2}?`);
+            if (res === String(ans)) {
+                math_cleared++;
+            } else {
+                break;
+            }
+        }
+        
+        if (math_cleared < 10) {
+            add_strike_and_panic('failed math questions on exit');
+            yank_back_to_fullscreen();
+        } else {
+            end_session('[SYS] math cleared, session ended early');
+        }
     }
 });
 
@@ -386,6 +418,7 @@ terminal_input.addEventListener('keydown', (e) => {
         if (waiting_pol) {
             if (val === the_code) {
                 waiting_pol = false;
+                pol_fails = 0;
                 clearTimeout(pol_timeout_thing);
                 pol_timeout_thing = null;
                 set_mode('running');
@@ -394,11 +427,18 @@ terminal_input.addEventListener('keydown', (e) => {
                 waiting_pol = false;
                 clearTimeout(pol_timeout_thing);
                 pol_timeout_thing = null;
-                strikes += 1;
-                save_strikes();
-                set_mode('running');
-                 line('[STRIKE] wrong proof code');
-                panic_mode('wrong proof code entered');
+                pol_fails += 1;
+                if (pol_fails >= 2) {
+                    strikes += 1;
+                    save_strikes();
+                    set_mode('running');
+                    line('[STRIKE] wrong proof code twice');
+                    panic_mode('wrong proof code entered');
+                    pol_fails = 0;
+                } else {
+                    set_mode('running');
+                    line('[WARN] wrong proof code - one more fail triggers alarm');
+                }
             }
             return;
         }
